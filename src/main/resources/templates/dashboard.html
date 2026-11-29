@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>IT Store Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+    <a class="navbar-brand" href="/">IT Store Management</a>
+    <div class="navbar-nav me-auto">
+        <a class="nav-link" href="/">Dashboard</a>
+        <a class="nav-link" sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_RECEIVE')" href="/receive">Receive Item</a>
+        <a class="nav-link" sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_ISSUE')" href="/issue">Issue Item</a>
+        <a class="nav-link" href="/departments">Departments</a>
+        <a class="nav-link text-warning" sec:authorize="hasRole('ADMIN')" href="/users">Manage Users</a>
+        <a class="nav-link text-info" sec:authorize="hasRole('ADMIN')" href="/reports">Reports (Admin)</a>
+    </div>
+    <span class="navbar-text text-white me-3" th:text="${currentUser.fullName + ' (' + currentUser.employeeId + ')'}"></span>
+    <form th:action="@{/logout}" method="post">
+        <button class="btn btn-sm btn-outline-light" type="submit">Logout</button>
+    </form>
+</nav>
+
+<div class="container mt-4">
+    <h4>Available Stock (In Store)</h4>
+    <table class="table table-bordered table-striped bg-white">
+        <thead class="table-dark">
+        <tr>
+            <th>Serial No</th>
+            <th>Item Name</th>
+            <th>Model No</th>
+            <th>Source Store</th>
+            <th>Vendor</th>
+            <th>Receive Date</th>
+            <th>Received By (Name & ID)</th>
+            <th>Remarks</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${inStockItems}">
+            <td th:text="${item.serialNumber}"></td>
+            <td th:text="${item.itemName}"></td>
+            <td th:text="${item.modelNumber}"></td>
+            <td th:text="${item.sourceStore}"></td>
+            <td th:text="${item.vendorName}"></td>
+            <td th:text="${item.receiveDate}"></td>
+            <td th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
+            <td th:text="${item.remarks}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h4 class="mt-5">Issued Items History</h4>
+    <table class="table table-bordered table-striped bg-white">
+        <thead class="table-secondary">
+        <tr>
+            <th>Serial No</th>
+            <th>Item Name</th>
+            <th>Issued To Dept</th>
+            <th>Issue Date</th>
+            <th>Issued By (Name & ID)</th>
+            <th>Received By (Name & ID)</th>
+            <th>Issue Remarks</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${issuedItems}">
+            <td th:text="${item.serialNumber}"></td>
+            <td th:text="${item.itemName}"></td>
+            <td th:text="${item.issuedToDepartment}"></td>
+            <td th:text="${item.issueDate}"></td>
+            <td th:text="${item.issuedByName + ' (' + item.issuedByEmpId + ')'}"></td>
+            <td th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
+            <td th:text="${item.issueRemarks}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

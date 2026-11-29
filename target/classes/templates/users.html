@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Manage Users & Permissions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <div class="card p-4 mb-4">
+        <h4>Add New User & Assign Permissions</h4>
+        <form th:action="@{/users/add}" th:object="${newUser}" method="post" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" th:field="*{fullName}" placeholder="Employee Full Name" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" th:field="*{employeeId}" placeholder="Employee ID" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" th:field="*{username}" placeholder="Username" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <input type="password" th:field="*{password}" placeholder="Password" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <select th:field="*{role}" class="form-select">
+                    <option value="STAFF">STAFF</option>
+                    <option value="ADMIN">ADMIN</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" th:field="*{canReceive}">
+                    <label class="form-check-label">Can Receive Items</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" th:field="*{canIssue}">
+                    <label class="form-check-label">Can Issue Items</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm ms-3">Create User</button>
+                <a href="/" class="btn btn-secondary btn-sm">Dashboard</a>
+            </div>
+        </form>
+    </div>
+
+    <h5>Existing Users & Live Permission Control</h5>
+    <table class="table table-bordered bg-white">
+        <thead class="table-dark">
+        <tr>
+            <th>Emp ID</th>
+            <th>Full Name</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Permissions (Toggle & Save)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.employeeId}"></td>
+            <td th:text="${u.fullName}"></td>
+            <td th:text="${u.username}"></td>
+            <td th:text="${u.role}"></td>
+            <td>
+                <form th:action="@{'/users/permissions/' + ${u.id}}" method="post" class="d-flex gap-3 align-items-center">
+                    <label><input type="checkbox" name="canReceive" th:checked="${u.canReceive}"> Can Receive</label>
+                    <label><input type="checkbox" name="canIssue" th:checked="${u.canIssue}"> Can Issue</label>
+                    <button type="submit" class="btn btn-sm btn-outline-success">Update</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
