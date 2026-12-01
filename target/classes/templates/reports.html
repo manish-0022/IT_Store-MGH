@@ -2,52 +2,201 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Admin Reports</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+
+        /* Print ke waqt sirf selected report aur hospital header dikhane ke liye CSS */
+        @media print {
+            body { background-color: #fff !important; }
+            .no-print, nav, .btn { display: none !important; }
+            .print-header { display: block !important; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+            .card-modern { box-shadow: none !important; border: 1px solid #ddd !important; padding: 0 !important; }
+            body.printing-received #issuedSection { display: none !important; }
+            body.printing-issued #receivedSection { display: none !important; }
+            table { font-size: 12px; width: 100% !important; }
+        }
+    </style>
 </head>
-<body class="bg-light">
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Admin Inventory Reports (Daily & Monthly)</h3>
-        <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm no-print">
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+        <img src="/images/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
+        <span>IT Store Management</span>
+    </a>
+    <div class="ms-auto">
+        <a href="/" class="btn btn-light btn-sm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+    <!-- Print Only Header (Jo sirf print page par top mein aayega) -->
+    <div class="print-header d-none">
+        <h4 class="fw-bold mb-1">Mahatma Gandhi Hospital - IT Store Department</h4>
+        <p class="mb-0" id="printReportTitle">Inventory Report</p>
+        <small>Period: <strong th:text="${startDate}"></strong> to <strong th:text="${endDate}"></strong></small>
     </div>
 
-    <!-- Daily Filter -->
-    <div class="card p-3 mb-4">
-        <form method="get" action="/reports" class="row g-2 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label">Select Date (Daily Report)</label>
-                <input type="date" name="date" th:value="${selectedDate}" class="form-control">
+    <!-- Date Range Filter Card -->
+    <div class="card card-modern bg-white p-4 mb-4 no-print">
+        <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-calendar-range me-2 text-primary"></i>Select Date Range for Stock Report</h6>
+        <form method="get" action="/reports" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">From Date *</label>
+                <input type="date" name="startDate" th:value="${startDate}" class="form-control" required>
             </div>
-            <div class="col-md-2">
-                <label class="form-label">Year</label>
-                <input type="number" name="year" th:value="${selectedYear}" class="form-control">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">To Date *</label>
+                <input type="date" name="endDate" th:value="${endDate}" class="form-control" required>
             </div>
-            <div class="col-md-2">
-                <label class="form-label">Month (1-12)</label>
-                <input type="number" name="month" min="1" max="12" th:value="${selectedMonth}" class="form-control">
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Filter Reports</button>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                    <i class="bi bi-search me-1"></i>Generate Report
+                </button>
             </div>
         </form>
     </div>
 
-    <div class="row">
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4 no-print">
         <div class="col-md-6">
-            <div class="card p-3 border-primary">
-                <h5>Daily Summary (<span th:text="${dailyReport.date}"></span>)</h5>
-                <p>Total Received Today: <strong th:text="${dailyReport.receivedCount}"></strong></p>
-                <p>Total Issued Today: <strong th:text="${dailyReport.issuedCount}"></strong></p>
+            <div class="card card-modern bg-white p-4 border-top border-primary border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold d-block">TOTAL RECEIVED STOCK</span>
+                        <h2 class="fw-bold text-primary mb-0" th:text="${rangeReport.receivedCount}">0</h2>
+                        <small class="text-muted" th:text="${startDate + ' to ' + endDate}"></small>
+                    </div>
+                    <div class="bg-primary-subtle text-primary p-3 rounded-circle">
+                        <i class="bi bi-box-arrow-in-down fs-3"></i>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card p-3 border-success">
-                <h5>Monthly Summary (<span th:text="${monthlyReport.month}"></span>)</h5>
-                <p>Total Received This Month: <strong th:text="${monthlyReport.receivedCount}"></strong></p>
-                <p>Total Issued This Month: <strong th:text="${monthlyReport.issuedCount}"></strong></p>
+            <div class="card card-modern bg-white p-4 border-top border-success border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold d-block">TOTAL ISSUED STOCK</span>
+                        <h2 class="fw-bold text-success mb-0" th:text="${rangeReport.issuedCount}">0</h2>
+                        <small class="text-muted" th:text="${startDate + ' to ' + endDate}"></small>
+                    </div>
+                    <div class="bg-success-subtle text-success p-3 rounded-circle">
+                        <i class="bi bi-box-arrow-up-right fs-3"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- 1. RECEIVED STOCK REPORT SECTION -->
+    <div id="receivedSection" class="card card-modern bg-white p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-primary mb-0">
+                <i class="bi bi-box-arrow-in-down me-2"></i>Received Stock Report (<span th:text="${startDate + ' to ' + endDate}"></span>)
+            </h5>
+            <!-- Generate par click karne ke baad hi Print button dikhega -->
+            <button th:if="${generated}" type="button" onclick="printSection('received')" class="btn btn-sm btn-primary fw-semibold no-print">
+                <i class="bi bi-printer-fill me-1"></i>Print Received Report
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Receive Date</th>
+                    <th>Serial No</th>
+                    <th>Item Name & Model</th>
+                    <th>Source Store</th>
+                    <th>Vendor</th>
+                    <th>Received By</th>
+                    <th>Remarks</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${rangeReport.receivedItems}">
+                    <td th:text="${item.receiveDate}"></td>
+                    <td class="fw-bold" th:text="${item.serialNumber}"></td>
+                    <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
+                    <td th:text="${item.sourceStore}"></td>
+                    <td th:text="${item.vendorName}"></td>
+                    <td th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
+                    <td th:text="${item.remarks}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rangeReport.receivedItems)}">
+                    <td colspan="7" class="text-center text-muted py-3">Is date range mein koi item receive nahi hua.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. ISSUED STOCK REPORT SECTION -->
+    <div id="issuedSection" class="card card-modern bg-white p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-success mb-0">
+                <i class="bi bi-box-arrow-up-right me-2"></i>Issued Stock Report (<span th:text="${startDate + ' to ' + endDate}"></span>)
+            </h5>
+            <!-- Generate par click karne ke baad hi Print button dikhega -->
+            <button th:if="${generated}" type="button" onclick="printSection('issued')" class="btn btn-sm btn-success fw-semibold no-print">
+                <i class="bi bi-printer-fill me-1"></i>Print Issued Report
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Issue Date</th>
+                    <th>Serial No</th>
+                    <th>Item Name & Model</th>
+                    <th>Issued To Dept</th>
+                    <th>Issued By</th>
+                    <th>Issue Remarks</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${rangeReport.issuedItems}">
+                    <td th:text="${item.issueDate}"></td>
+                    <td class="fw-bold" th:text="${item.serialNumber}"></td>
+                    <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
+                    <td><span class="badge bg-success text-dark border" th:text="${item.issuedToDepartment}"></span></td>
+                    <td th:text="${item.issuedByName + ' (' + item.issuedByEmpId + ')'}"></td>
+                    <td th:text="${item.issueRemarks}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rangeReport.issuedItems)}">
+                    <td colspan="6" class="text-center text-muted py-3">Is date range mein koi item issue nahi hua.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+<script>
+    function printSection(type) {
+        const titleEl = document.getElementById('printReportTitle');
+        document.body.classList.remove('printing-received', 'printing-issued');
+
+        if (type === 'received') {
+            titleEl.innerText = 'RECEIVED STOCK REPORT';
+            document.body.classList.add('printing-received');
+        } else if (type === 'issued') {
+            titleEl.innerText = 'ISSUED STOCK REPORT';
+            document.body.classList.add('printing-issued');
+        }
+
+        window.print();
+
+        // Print dialog band hone ke baad wapas normal view
+        setTimeout(() => {
+            document.body.classList.remove('printing-received', 'printing-issued');
+        }, 500);
+    }
+</script>
+
 </body>
 </html>

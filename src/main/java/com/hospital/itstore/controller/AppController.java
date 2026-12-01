@@ -7,6 +7,7 @@ import com.hospital.itstore.repository.AppUserRepository;
 import com.hospital.itstore.repository.DepartmentRepository;
 import com.hospital.itstore.repository.StoreItemRepository;
 import com.hospital.itstore.service.StoreService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -89,11 +90,18 @@ public class AppController {
   return "redirect:/departments";
  }
 
+ // NAYA: Admin dwara Department delete karne ke liye
+ @PostMapping("/departments/delete/{id}")
+ public String deleteDepartment(@PathVariable Long id) {
+  deptRepo.deleteById(id);
+  return "redirect:/departments";
+ }
  // --- ADMIN ONLY: USER & PERMISSION MANAGEMENT ---
  @GetMapping("/users")
  public String manageUsers(Model model) {
   model.addAttribute("users", userRepo.findAll());
   model.addAttribute("newUser", new AppUser());
+  model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
   return "users";
  }
 
@@ -104,34 +112,77 @@ public class AppController {
   return "redirect:/users";
  }
 
- @PostMapping("/users/permissions/{id}")
- public String updatePermissions(@PathVariable Long id,
-                                 @RequestParam(defaultValue = "false") boolean canReceive,
-                                 @RequestParam(defaultValue = "false") boolean canIssue) {
+ // NAYA: User Profile & Permissions Edit karne ke liye
+ @PostMapping("/users/edit/{id}")
+ public String editUser(@PathVariable Long id,
+                        @RequestParam String fullName,
+                        @RequestParam String employeeId,
+                        @RequestParam String username,
+                        @RequestParam String role,
+                        @RequestParam(required = false) String password,
+                        @RequestParam(defaultValue = "false") boolean canReceive,
+                        @RequestParam(defaultValue = "false") boolean canIssue) {
   AppUser user = userRepo.findById(id).orElseThrow();
+  user.setFullName(fullName);
+  user.setEmployeeId(employeeId);
+  user.setUsername(username);
+  user.setRole(role);
   user.setCanReceive(canReceive);
   user.setCanIssue(canIssue);
+  // Agar admin naya password type kare tabhi password update ho, warna purana hi rahe
+  if (password != null && !password.trim().isEmpty()) {
+   user.setPassword(passwordEncoder.encode(password));
+  }
   userRepo.save(user);
   return "redirect:/users";
  }
 
+ // NAYA: User Delete karne ke liye
+ @PostMapping("/users/delete/{id}")
+ public String deleteUser(@PathVariable Long id) {
+  AppUser currentUser = storeService.getCurrentLoggedInUser();
+  // Khud ko delete karne se bachane ke liye check
+  if (!currentUser.getId().equals(id)) {
+   userRepo.deleteById(id);
+  }
+  return "redirect:/users";
+ }
 
+ @PutMapping("/users/{id}")
+ public ResponseEntity<AppUser> apiUpdateUser(@PathVariable Long id, @RequestBody AppUser updated) {
+  AppUser user = userRepo.findById(id).orElseThrow();
+  user.setFullName(updated.getFullName());
+  user.setEmployeeId(updated.getEmployeeId());
+  user.setRole(updated.getRole());
+  user.setCanReceive(updated.isCanReceive());
+  user.setCanIssue(updated.isCanIssue());
+  if (updated.getPassword() != null && !updated.getPassword().isEmpty()) {
+   user.setPassword(passwordEncoder.encode(updated.getPassword()));
+  }
+  return ResponseEntity.ok(userRepo.save(user));
+ }
 
- // --- ADMIN ONLY: DAILY & MONTHLY REPORTS ---
+ @DeleteMapping("/users/{id}")
+ public ResponseEntity<String> apiDeleteUser(@PathVariable Long id) {
+  userRepo.deleteById(id);
+  return ResponseEntity.ok("User deleted successfully");
+ }
+
+ // --- ADMIN ONLY: DATE RANGE & PRINTABLE REPORTS ---
  @GetMapping("/reports")
- public String reportsPage(@RequestParam(required = false) LocalDate date,
-                           @RequestParam(required = false) Integer year,
-                           @RequestParam(required = false) Integer month,
+ public String reportsPage(@RequestParam(required = false) LocalDate startDate,
+                           @RequestParam(required = false) LocalDate endDate,
                            Model model) {
-  LocalDate targetDate = (date != null) ? date : LocalDate.now();
-  int targetYear = (year != null) ? year : LocalDate.now().getYear();
-  int targetMonth = (month != null) ? month : LocalDate.now().getMonthValue();
+  boolean isGenerated = (startDate != null && endDate != null);
+  LocalDate from = (startDate != null) ? startDate : LocalDate.now().withDayOfMonth(1);
+  LocalDate to = (endDate != null) ? endDate : LocalDate.now();
 
-  model.addAttribute("dailyReport", storeService.getDailyReport(targetDate));
-  model.addAttribute("monthlyReport", storeService.getMonthlyReport(targetYear, targetMonth));
-  model.addAttribute("selectedDate", targetDate);
-  model.addAttribute("selectedYear", targetYear);
-  model.addAttribute("selectedMonth", targetMonth);
+  model.addAttribute("rangeReport", storeService.getDateRangeReport(from, to));
+  model.addAttribute("startDate", from);
+  model.addAttribute("endDate", to);
+  model.addAttribute("generated", isGenerated);
   return "reports";
  }
+
+
 }

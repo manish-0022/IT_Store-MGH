@@ -54,9 +54,9 @@ public class SecurityConfig {
           .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
           .headers(headers -> headers.frameOptions(frame -> frame.disable()))
           .authorizeHttpRequests(auth -> auth
-                  .requestMatchers("/login", "/css/**", "/js/**", "/h2-console/**").permitAll()
+                  .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/h2-console/**").permitAll()
                   // केवल ADMIN ही यूजर बना सकता है और रिपोर्ट्स देख सकता है
-                  .requestMatchers("/users/**", "/reports/**", "/api/users/**", "/api/reports/**").hasRole("ADMIN")
+                  .requestMatchers("/users/**", "/reports/**", "/departments/delete/**", "/api/users/**", "/api/reports/**").hasRole("ADMIN")
                   // परमिशन के आधार पर Receive और Issue की सुरक्षा
                   .requestMatchers("/receive/**", "/api/items/receive").hasAnyAuthority("ROLE_ADMIN", "PERM_RECEIVE")
                   .requestMatchers("/issue/**", "/api/items/issue").hasAnyAuthority("ROLE_ADMIN", "PERM_ISSUE")

@@ -88,4 +88,17 @@ public class StoreService {
         report.put("issuedItems", issued);
         return report;
     }
+
+    public Map<String, Object> getDateRangeReport(LocalDate startDate, LocalDate endDate) {
+        Map<String, Object> report = new HashMap<>();
+        List<StoreItem> received = itemRepo.findByReceiveDateBetween(startDate, endDate);
+        List<StoreItem> issued = itemRepo.findByIssueDateBetween(startDate, endDate);
+        report.put("startDate", startDate);
+        report.put("endDate", endDate);
+        report.put("receivedCount", received.size());
+        report.put("issuedCount", issued.size());
+        report.put("receivedItems", received);
+        report.put("issuedItems", issued);
+        return report;
+    }
 }
