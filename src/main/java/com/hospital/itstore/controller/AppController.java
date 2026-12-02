@@ -53,11 +53,24 @@ public class AppController {
   return "receive";
  }
 
- @PostMapping("/receive")
- public String saveReceivedItem(@ModelAttribute StoreItem item) {
+// @PostMapping("/receive")
+// public String saveReceivedItem(@ModelAttribute StoreItem item) {
+//  storeService.receiveItem(item);
+//  return "redirect:/";
+// }
+@PostMapping("/receive")
+public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
+ try {
   storeService.receiveItem(item);
   return "redirect:/";
+ } catch (RuntimeException e) {
+  model.addAttribute("errorMessage", e.getMessage());
+  model.addAttribute("item", item);
+  model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
+  return "receive";
  }
+}
+
 
  // --- ISSUE ITEM ---
  @GetMapping("/issue")

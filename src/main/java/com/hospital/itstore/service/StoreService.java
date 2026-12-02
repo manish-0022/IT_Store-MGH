@@ -29,17 +29,32 @@ public class StoreService {
         return userRepo.findByUsername(username).orElseThrow(() -> new RuntimeException("Logged-in user not found"));
     }
 
-    public StoreItem receiveItem(StoreItem item) {
-        AppUser currentUser = getCurrentLoggedInUser();
-        if (item.getReceiveDate() == null) {
-            item.setReceiveDate(LocalDate.now());
-        }
-        item.setStatus("IN_STOCK");
-        // ऑटोमैटिक एम्प्लॉई नाम और आईडी
-        item.setReceivedByName(currentUser.getFullName());
-        item.setReceivedByEmpId(currentUser.getEmployeeId());
-        return itemRepo.save(item);
+//    public StoreItem receiveItem(StoreItem item) {
+//        AppUser currentUser = getCurrentLoggedInUser();
+//        if (item.getReceiveDate() == null) {
+//            item.setReceiveDate(LocalDate.now());
+//        }
+//        item.setStatus("IN_STOCK");
+//        // ऑटोमैटिक एम्प्लॉई नाम और आईडी
+//        item.setReceivedByName(currentUser.getFullName());
+//        item.setReceivedByEmpId(currentUser.getEmployeeId());
+//        return itemRepo.save(item);
+//    }
+public StoreItem receiveItem(StoreItem item) {
+    if (itemRepo.findBySerialNumber(item.getSerialNumber().trim()).isPresent()) {
+        throw new RuntimeException("Serial Number '" + item.getSerialNumber() + "' already exists in the system!");
     }
+    AppUser currentUser = getCurrentLoggedInUser();
+    if (item.getReceiveDate() == null) {
+        item.setReceiveDate(LocalDate.now());
+    }
+    item.setSerialNumber(item.getSerialNumber().trim());
+    item.setStatus("IN_STOCK");
+    item.setReceivedByName(currentUser.getFullName());
+    item.setReceivedByEmpId(currentUser.getEmployeeId());
+    return itemRepo.save(item);
+}
+
 
     public StoreItem issueItem(Long itemId, String department, LocalDate issueDate, String issueRemarks) {
         AppUser currentUser = getCurrentLoggedInUser();
@@ -47,7 +62,7 @@ public class StoreService {
                 .orElseThrow(() -> new RuntimeException("Item not found with ID: " + itemId));
 
         if (!"IN_STOCK".equals(item.getStatus())) {
-            throw new RuntimeException("यह आइटम पहले ही इशू किया जा चुका है!");
+            throw new RuntimeException("This item has Been already issued");
         }
 
         item.setStatus("ISSUED");
