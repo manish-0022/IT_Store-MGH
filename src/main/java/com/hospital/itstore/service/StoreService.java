@@ -50,6 +50,7 @@ public StoreItem receiveItem(StoreItem item) {
     }
     item.setSerialNumber(item.getSerialNumber().trim());
     item.setStatus("IN_STOCK");
+    item.setReceiveEntryDate(LocalDate.now()); // Aaj ki actual system entry date
     item.setReceivedByName(currentUser.getFullName());
     item.setReceivedByEmpId(currentUser.getEmployeeId());
     return itemRepo.save(item);
@@ -66,6 +67,7 @@ public StoreItem receiveItem(StoreItem item) {
         }
 
         item.setStatus("ISSUED");
+        item.setIssueEntryDate(LocalDate.now()); // Aaj ki actual system entry date
         item.setIssuedToDepartment(department);
         item.setIssueDate(issueDate != null ? issueDate : LocalDate.now());
         item.setIssueRemarks(issueRemarks);

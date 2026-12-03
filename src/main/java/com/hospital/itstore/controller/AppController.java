@@ -52,12 +52,13 @@ public class AppController {
   model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
   return "receive";
  }
+ // NAYA: Admin dwara galat Received ya Issued item delete karne ke liye
+ @PostMapping("/items/delete/{id}")
+ public String deleteStoreItem(@PathVariable Long id) {
+  itemRepo.deleteById(id);
+  return "redirect:/";
+ }
 
-// @PostMapping("/receive")
-// public String saveReceivedItem(@ModelAttribute StoreItem item) {
-//  storeService.receiveItem(item);
-//  return "redirect:/";
-// }
 @PostMapping("/receive")
 public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
  try {

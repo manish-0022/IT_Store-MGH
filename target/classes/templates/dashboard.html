@@ -115,6 +115,7 @@
                     <th>Receive Date</th>
                     <th>Received By</th>
                     <th>Remarks</th>
+                    <th class="text-end" sec:authorize="hasRole('ADMIN')">Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -127,9 +128,17 @@
                     <td th:text="${item.receiveDate}"></td>
                     <td class="small" th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
                     <td class="text-muted small" th:text="${item.remarks}"></td>
+                    <td class="text-end" sec:authorize="hasRole('ADMIN')">
+                        <form th:action="@{'/items/delete/' + ${item.id}}" method="post" class="d-inline"
+                              onsubmit="return confirm('Kya aap is item ko permanently delete karna chahte hain?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete Item">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(inStockItems)}">
-                    <td colspan="8" class="text-center text-muted py-4">Abhi store mein koi item stock mein nahi hai.</td>
+                    <td colspan="9" class="text-center text-muted py-4">Abhi store mein koi item stock mein nahi hai.</td>
                 </tr>
                 </tbody>
             </table>
@@ -155,6 +164,7 @@
                     <th>Issued By</th>
                     <th>Received By</th>
                     <th>Issue Remarks</th>
+                    <th class="text-end" sec:authorize="hasRole('ADMIN')">Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -166,9 +176,17 @@
                     <td class="small" th:text="${item.issuedByName + ' (' + item.issuedByEmpId + ')'}"></td>
                     <td class="small text-muted" th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
                     <td class="text-muted small" th:text="${item.issueRemarks}"></td>
+                    <td class="text-end" sec:authorize="hasRole('ADMIN')">
+                        <form th:action="@{'/items/delete/' + ${item.id}}" method="post" class="d-inline"
+                              onsubmit="return confirm('Kya aap is issued record ko permanently delete karna chahte hain?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete Record">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(issuedItems)}">
-                    <td colspan="7" class="text-center text-muted py-4">Abhi tak koi item issue nahi kiya gaya hai.</td>
+                    <td colspan="8" class="text-center text-muted py-4">Abhi tak koi item issue nahi kiya gaya hai.</td>
                 </tr>
                 </tbody>
             </table>
@@ -177,5 +195,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Auto Logout after Inactivity -->
+<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+<script>
+    (function() {
+        const IDLE_LIMIT = 15 * 60 * 1000;
+        let idleTimer;
+
+        function triggerLogout() {
+            document.getElementById('autoLogoutForm').submit();
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
+        }
+
+        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, true);
+        });
+
+        resetIdleTimer();
+    })();
+</script>
 </body>
 </html>

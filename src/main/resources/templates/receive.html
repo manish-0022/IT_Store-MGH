@@ -85,5 +85,31 @@
     </div>
 </div>
 
+<!-- Auto Logout after 5 Minutes of Inactivity -->
+<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+<script>
+    (function() {
+        const IDLE_LIMIT = 15 * 60 * 1000;
+        let idleTimer;
+
+        function triggerLogout() {
+            document.getElementById('autoLogoutForm').submit();
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
+        }
+
+        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
+        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, true);
+        });
+
+        // पेज लोड होते ही टाइमर शुरू करें
+        resetIdleTimer();
+    })();
+</script>
+
 </body>
 </html>

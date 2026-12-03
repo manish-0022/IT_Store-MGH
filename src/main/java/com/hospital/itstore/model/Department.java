@@ -8,7 +8,7 @@ public class Department {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(length = 500, unique = true)
     private String name;
 
     public Department() {}

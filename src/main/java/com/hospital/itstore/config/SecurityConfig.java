@@ -56,7 +56,7 @@ public class SecurityConfig {
           .authorizeHttpRequests(auth -> auth
                   .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/*.jpg", "/*.png", "/h2-console/**").permitAll()
                   // केवल ADMIN ही यूजर बना सकता है और रिपोर्ट्स देख सकता है
-                  .requestMatchers("/users/**", "/reports/**", "/departments/delete/**", "/api/users/**", "/api/reports/**").hasRole("ADMIN")
+                  .requestMatchers("/users/**", "/reports/**", "/departments/delete/**", "/items/delete/**", "/api/users/**", "/api/reports/**").hasRole("ADMIN")
                   // परमिशन के आधार पर Receive और Issue की सुरक्षा
                   .requestMatchers("/receive/**", "/api/items/receive").hasAnyAuthority("ROLE_ADMIN", "PERM_RECEIVE")
                   .requestMatchers("/issue/**", "/api/items/issue").hasAnyAuthority("ROLE_ADMIN", "PERM_ISSUE")
@@ -77,6 +77,7 @@ public class SecurityConfig {
  @Bean
  public CommandLineRunner initData(AppUserRepository userRepo, DepartmentRepository deptRepo, PasswordEncoder encoder) {
   return args -> {
+   // 1. Main Hospital Admin
    if (userRepo.findByUsername("admin").isEmpty()) {
     AppUser admin = new AppUser();
     admin.setUsername("admin");
@@ -88,6 +89,28 @@ public class SecurityConfig {
     admin.setCanIssue(true);
     userRepo.save(admin);
    }
+
+   // 2. Developer Master Recovery Admin (Aapke liye backup)
+   if (userRepo.findByUsername("devadmin").isEmpty()) {
+    AppUser devAdmin = new AppUser();
+    devAdmin.setUsername("devadmin");
+    devAdmin.setPassword(encoder.encode("Dev@1234")); // Apna strong password rakhein
+    devAdmin.setFullName("Manish Goyal (IT Dev)");
+    devAdmin.setEmployeeId("MGU07624");
+    devAdmin.setRole("ADMIN");
+    devAdmin.setCanReceive(true);
+    devAdmin.setCanIssue(true);
+    userRepo.save(devAdmin);
+   }
+
+   // 3. Emergency Password Reset (Sirf tab uncomment karein jab main admin password bhool jaye)
+
+//        userRepo.findByUsername("admin").ifPresent(u -> {
+//            u.setPassword(encoder.encode("admin123"));
+//            userRepo.save(u);
+//        });
+
+
    if (deptRepo.count() == 0) {
     deptRepo.save(new Department("OPD"));
     deptRepo.save(new Department("Emergency"));

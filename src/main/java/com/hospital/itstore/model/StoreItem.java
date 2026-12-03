@@ -35,6 +35,16 @@ public class StoreItem {
  private String issuedByName;
  private String issuedByEmpId;
 
+ private LocalDate receiveEntryDate;
+ private LocalDate issueEntryDate;
+
+ // Getters and Setters
+ public LocalDate getReceiveEntryDate() { return receiveEntryDate; }
+ public void setReceiveEntryDate(LocalDate receiveEntryDate) { this.receiveEntryDate = receiveEntryDate; }
+
+ public LocalDate getIssueEntryDate() { return issueEntryDate; }
+ public void setIssueEntryDate(LocalDate issueEntryDate) { this.issueEntryDate = issueEntryDate; }
+
  // Getters and Setters
  public Long getId() { return id; }
  public void setId(Long id) { this.id = id; }

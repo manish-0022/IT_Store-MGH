@@ -9,18 +9,64 @@
         .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
         .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
 
-        @media print {
-            body { background-color: #fff !important; }
-            .no-print, nav, .btn { display: none !important; }
+<!--        @media print {-->
+<!--            body { background-color: #fff !important; }-->
+<!--            .no-print, nav, .btn { display: none !important; }-->
+<!--            .print-header {-->
+<!--                display: block !important;-->
+<!--                text-align: center;-->
+<!--                margin-bottom: 18px;-->
+<!--                border-bottom: 2px solid #000;-->
+<!--                padding-bottom: 10px;-->
+<!--            }-->
+<!--            .card-modern { box-shadow: none !important; border: none !important; padding: 0 !important; }-->
+<!--            table { font-size: 12px; width: 100% !important; }-->
+<!--        }-->
+@media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background-color: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print, nav, .btn {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .table-responsive {
+                overflow: visible !important;
+            }
             .print-header {
                 display: block !important;
                 text-align: center;
-                margin-bottom: 18px;
+                margin-bottom: 14px;
                 border-bottom: 2px solid #000;
-                padding-bottom: 10px;
+                padding-bottom: 8px;
             }
-            .card-modern { box-shadow: none !important; border: none !important; padding: 0 !important; }
-            table { font-size: 12px; width: 100% !important; }
+            .card-modern {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            table {
+                width: 100% !important;
+                font-size: 10.5px !important;
+                table-layout: auto !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                padding: 4px 5px !important;
+                word-wrap: break-word !important;
+                white-space: normal !important;
+            }
         }
     </style>
 </head>
@@ -117,6 +163,7 @@
                 <thead class="table-light">
                 <tr>
                     <th>Receive Date</th>
+                    <th>Entry Date</th>
                     <th>Serial No</th>
                     <th>Item Name & Model</th>
                     <th>Source Store</th>
@@ -128,6 +175,7 @@
                 <tbody>
                 <tr th:each="item : ${rangeReport.receivedItems}">
                     <td th:text="${item.receiveDate}"></td>
+                    <td class="text-muted" th:text="${item.receiveEntryDate}"></td>
                     <td class="fw-bold" th:text="${item.serialNumber}"></td>
                     <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
                     <td th:text="${item.sourceStore}"></td>
@@ -136,7 +184,7 @@
                     <td th:text="${item.remarks}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(rangeReport.receivedItems)}">
-                    <td colspan="7" class="text-center text-muted py-3">Is date range mein koi item receive nahi hua.</td>
+                    <td colspan="8" class="text-center text-muted py-3">Is date range mein koi item receive nahi hua.</td>
                 </tr>
                 </tbody>
             </table>
@@ -163,6 +211,7 @@
                 <thead class="table-light">
                 <tr>
                     <th>Issue Date</th>
+                    <th>Entry Date</th>
                     <th>Serial No</th>
                     <th>Item Name & Model</th>
                     <th>Issued To Dept</th>
@@ -173,6 +222,7 @@
                 <tbody>
                 <tr th:each="item : ${rangeReport.issuedItems}">
                     <td th:text="${item.issueDate}"></td>
+                    <td class="text-muted" th:text="${item.issueEntryDate}"></td>
                     <td class="fw-bold" th:text="${item.serialNumber}"></td>
                     <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
                     <td><span class="badge bg-success text-dark border" th:text="${item.issuedToDepartment}"></span></td>
@@ -180,7 +230,7 @@
                     <td th:text="${item.issueRemarks}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(rangeReport.issuedItems)}">
-                    <td colspan="6" class="text-center text-muted py-3">Is date range mein koi item issue nahi hua.</td>
+                    <td colspan="7" class="text-center text-muted py-3">Is date range mein koi item issue nahi hua.</td>
                 </tr>
                 </tbody>
             </table>
@@ -257,6 +307,32 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
     }
+</script>
+
+<!-- Auto Logout after 5 Minutes of Inactivity -->
+<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+<script>
+    (function() {
+        const IDLE_LIMIT = 15 * 60 * 1000;
+        let idleTimer;
+
+        function triggerLogout() {
+            document.getElementById('autoLogoutForm').submit();
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
+        }
+
+        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
+        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, true);
+        });
+
+        // पेज लोड होते ही टाइमर शुरू करें
+        resetIdleTimer();
+    })();
 </script>
 
 </body>
