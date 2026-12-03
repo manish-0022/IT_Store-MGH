@@ -1,0 +1,6 @@
+2026-12-03 17:48:41.714756+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "NAME CHARACTER VARYING(255)": "'YAMUNA HOSTEL VETRAWATI HOSTEL SARYU HOSTEL SABARMATI HOSTEL KAVERI HOSTEL GODA... (11288)"; SQL statement:
+insert into department (name,id) values (?,default) [22001-232]
+2026-12-03 17:53:30.999703+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "NAME CHARACTER VARYING(500)": "'YAMUNA HOSTEL VETRAWATI HOSTEL SARYU HOSTEL SABARMATI HOSTEL KAVERI HOSTEL GODA... (11288)"; SQL statement:
+insert into department (name,id) values (?,default) [22001-232]
